@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>全球音乐双榜日报 · ${date}</title>
+<style>
+:root {
+  color-scheme: light;
+  --ink: #0d2b52;
+  --blue: #11558c;
+  --muted: #234963;
+  --line: #5791bc83;
+  --paper: url("${paper}");
+  --wash: url("${wash}");
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: clamp(8px, 3vw, 36px) 10px;
+  background: #eae6df;
+  color: var(--ink);
+  font: 600 15px/1.58 "Helvetica Neue", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+}
+main {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin: auto;
+  max-width: 1140px;
+  border: 1px solid #acbbc3;
+  border-radius: 17px;
+  background: #f7f2e9 var(--paper) center top / 100% auto no-repeat;
+  padding: clamp(12px, 3vw, 24px);
+}
+h1, h2, p { margin: 0; }
+h1, h2 { font-family: "STXingkai", "Kaiti SC", "KaiTi", "Songti SC", serif; font-weight: 600; }
+h1 { font-size: clamp(32px, 6vw, 70px); line-height: 1.12; color: #073866; }
+h2 { font-size: clamp(22px, 3vw, 28px); line-height: 1.25; }
+.masthead { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 22px; }
+.masthead p { margin-top: 5px; color: var(--muted); }
+.masthead-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.brand-tag {
+  display: inline-flex; align-items: center; border: 1px solid #4f84ad;
+  border-radius: 4px; padding: 2px 8px; background: #e1eef5; color: #174d74;
+  font-size: 13px; font-weight: 700;
+}
+.date {
+  display: inline-flex; align-items: center; gap: 8px;
+  border: 1px solid #6789a78c; border-radius: 4px; padding: 2px 8px;
+  background: #fffcf2d9; color: var(--muted); font-size: 13px; font-weight: 650;
+}
+.date::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #34739d; }
+.orb {
+  flex: 0 0 auto;
+  width: clamp(54px, 13vw, 122px);
+  aspect-ratio: 1;
+  border: 1px solid #7599b3;
+  border-radius: 50%;
+  object-fit: contain;
+  box-shadow: 8px 12px 19px #1a4f7430;
+}
+[hidden] { display: none !important; }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;
+  margin-bottom: 12px; padding: 9px; border: 1px solid #7395ac9c;
+  border-radius: 8px; background: #f8fbf8df;
+}
+.board-switch, .search { display: flex; gap: 4px; }
+.toolbar button, .toolbar input {
+  min-height: 38px; padding: 6px 11px; border: 1px solid #7395ac;
+  border-radius: 5px; background: #eff6f8; color: var(--ink); font: inherit; font-size: 13px;
+}
+.toolbar button { cursor: pointer; }
+.toolbar button:hover { background: #d8eaf4; }
+.toolbar button[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: #fff; }
+.toolbar :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.search { flex: 1 1 220px; min-width: 0; }
+.search input { flex: 1; min-width: 0; background: #fffdf5; }
+#match-count { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.boards.is-single { grid-template-columns: minmax(0, 1fr); }
+.boards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.panel {
+  position: relative; isolation: isolate; min-width: 0; overflow: hidden;
+  border: 1px solid #7395ac9c; border-radius: 11px;
+  background: #faf4e9dd; box-shadow: 0 7px 24px #284b6714;
+}
+.panel::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: var(--wash) center / 100% 100% no-repeat; opacity: .72;
+}
+.boards .panel:nth-child(2)::before { transform: scaleX(-1); }
+.panel h2, .coverage summary { padding: 11px 13px; color: #0b3c68; background: #aed1e787; }
+.note { padding: 9px 13px; color: var(--muted); font-size: 14px; background: #f7fbfbb8; }
+.scroll { overflow-x: auto; }
+table { width: 100%; min-width: 400px; border-collapse: collapse; text-align: left; font-variant-numeric: lining-nums tabular-nums; }
+th, td { padding: 9px 10px; vertical-align: top; border-top: 1px solid var(--line); }
+th { color: #f4faff; background: var(--blue); font-size: 13px; font-weight: 700; }
+td { background: #b5daf0cc; overflow-wrap: anywhere; }
+tbody tr:nth-child(even) td { background: #c8e4f2d9; }
+td:first-child { width: 36%; }
+td small { display: block; margin-top: 2px; color: var(--muted); font-size: 13px; font-weight: 600; }
+td small + small { margin-top: 6px; }
+td strong { display: block; color: #082e57; font-size: 16px; font-weight: 750; }
+a { color: #053e6b; font-weight: 700; text-underline-offset: .18em; }
+a:focus-visible, summary:focus-visible, .scroll:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
+.coverage { margin-top: 13px; }
+.coverage summary { font-weight: 700; cursor: pointer; }
+.coverage td:first-child { width: auto; }
+.empty { padding: 24px 13px; background: #e6f2f7d6; color: var(--muted); }
+@media (max-width: 875px) { .boards { grid-template-columns: 1fr; } }
+@media (max-width: 540px) {
+  .orb { display: none; }
+  .masthead { padding-inline: 1px; }
+  table { min-width: 0; table-layout: fixed; }
+  th, td { padding-inline: 7px; overflow-wrap: anywhere; }
+  th:nth-child(3) { width: 23%; }
+}
+</style>
+</head>
+<body>
+<main>
+  <header class="masthead">
+    <div>
+      <div class="masthead-meta">
+        <span class="brand-tag">大冰的小屋</span>
+        <time class="date" datetime="${date}">${date} · 北京时间</time>
+      </div>
+      <h1>全球音乐双榜日报</h1>
+      <p>${summary}</p>
+    </div>
+    <img class="orb" src="${logo}" width="122" height="122" alt="大冰的小屋">
+  </header>
+  <div class="toolbar" hidden>
+    <div class="board-switch" role="group" aria-label="选择榜单">
+      <button type="button" data-filter="all" aria-pressed="true">双榜</button>
+      <button type="button" data-filter="ai" aria-pressed="false">AI 音乐</button>
+      <button type="button" data-filter="original" aria-pressed="false">原创音乐</button>
+    </div>
+    <div class="search" role="search" aria-label="搜索榜单">
+      <input id="track-search" type="search" aria-label="搜索歌名、作者或平台" placeholder="搜索歌名、作者或平台" autocomplete="off">
+      <button id="clear-search" type="button" hidden>清除</button>
+    </div>
+    <output id="match-count" aria-live="polite"></output>
+  </div>
+  <div class="boards">
+    ${boards}
+  </div>
+  <details class="coverage panel">
+    <summary>数据覆盖与来源 · ${source_count} 项</summary>
+    ${coverage}
+  </details>
+</main>
+<script>
+(() => {
+  const toolbar = document.querySelector('.toolbar');
+  const boards = document.querySelector('.boards');
+  const input = document.querySelector('#track-search');
+  const clear = document.querySelector('#clear-search');
+  const count = document.querySelector('#match-count');
+  const buttons = [...toolbar.querySelectorAll('[data-filter]')];
+  const normalize = value => value.normalize('NFKC').toLocaleLowerCase();
+  const panels = [...boards.children].map(panel => ({
+    element: panel,
+    key: panel.getAttribute('aria-labelledby'),
+    table: panel.querySelector('.scroll'),
+    empty: panel.querySelector('[data-no-match]'),
+    rows: [...panel.querySelectorAll('tbody tr')].map(row => ({
+      element: row,
+      text: normalize([...row.cells].map(cell => cell.innerText).join(' ')),
+    })),
+  }));
+  let filter = 'all';
+
+  function refresh() {
+    const terms = normalize(input.value).trim().split(/\s+/).filter(Boolean);
+    let matches = 0;
+    for (const panel of panels) {
+      const active = filter === 'all' || filter === panel.key;
+      panel.element.hidden = !active;
+      if (!active || !panel.table) continue;
+      let total = 0;
+      for (const row of panel.rows) {
+        const visible = terms.every(term => row.text.includes(term));
+        row.element.hidden = !visible;
+        if (visible) total += 1;
+      }
+      panel.table.hidden = total === 0;
+      panel.empty.hidden = total !== 0;
+      matches += total;
+    }
+    boards.classList.toggle('is-single', filter !== 'all');
+    clear.hidden = !input.value;
+    count.textContent = (terms.length ? '找到 ' : '显示 ') + matches + ' 条';
+  }
+
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      filter = button.dataset.filter;
+      for (const item of buttons) item.setAttribute('aria-pressed', String(item === button));
+      refresh();
+    });
+  }
+  input.addEventListener('input', refresh);
+  clear.addEventListener('click', () => {
+    input.value = '';
+    refresh();
+    input.focus();
+  });
+  refresh();
+  toolbar.hidden = false;
+})();
+</script>
+</body>
+</html>
